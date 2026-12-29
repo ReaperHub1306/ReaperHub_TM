@@ -1,182 +1,361 @@
+
+--==================================================
+-- REAPERHUB GUI
+-- Full GUI | Optimized Edition
+--==================================================
+
 local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
+
 local player = Players.LocalPlayer
+
+--==================================================
+-- 1. CLEANUP & CONFIG
+--==================================================
 
 if CoreGui:FindFirstChild("ReaperHub_GUI") then
     CoreGui.ReaperHub_GUI:Destroy()
 end
 
--- ==========================================
--- QUẢN LÝ CONFIG
--- ==========================================
+_G.ReaperHubConfig = _G.ReaperHubConfig or {}
+
+local Config = _G.ReaperHubConfig
 local ConfigFile = "ReaperHub_Config.json"
-_G.ReaperHubConfig = _G.ReaperHubConfig or { 
-    AutoSave = false, 
-    Language = "English",
-    Toggles = {},
-    SkillButtons = {},
-    SkillButtonsActive = false
-}
+
+Config.AutoSave = Config.AutoSave == true
+Config.Language = Config.Language or "English"
+Config.Toggles = Config.Toggles or {}
+Config.SkillButtons = Config.SkillButtons or {}
+Config.SkillButtonsActive = Config.SkillButtonsActive == true
 
 local function SaveConfig()
     pcall(function()
-        if writefile then 
-            writefile(ConfigFile, HttpService:JSONEncode(_G.ReaperHubConfig)) 
+        if writefile then
+            writefile(ConfigFile, HttpService:JSONEncode(Config))
         end
     end)
 end
+
 _G.ReaperHub_SaveConfig = SaveConfig
 
 local function LoadConfig()
     pcall(function()
         if readfile and isfile and isfile(ConfigFile) then
             local data = HttpService:JSONDecode(readfile(ConfigFile))
+
             if type(data) == "table" then
-                _G.ReaperHubConfig.AutoSave = data.AutoSave or false
-                _G.ReaperHubConfig.Language = data.Language or "English"
-                _G.ReaperHubConfig.Toggles = data.Toggles or {}
-                _G.ReaperHubConfig.SkillButtons = data.SkillButtons or {}
-                _G.ReaperHubConfig.SkillButtonsActive = data.SkillButtonsActive or false
+                Config.AutoSave = data.AutoSave == true
+                Config.Language =
+                    data.Language == "Tiếng Việt" and "Tiếng Việt" or "English"
+
+                Config.Toggles =
+                    type(data.Toggles) == "table" and data.Toggles or {}
+
+                Config.SkillButtons =
+                    type(data.SkillButtons) == "table" and data.SkillButtons or {}
+
+                Config.SkillButtonsActive =
+                    data.SkillButtonsActive == true
             end
         end
     end)
 end
+
 LoadConfig()
 
--- BẢNG TỪ ĐIỂN ĐA NGÔN NGỮ
+--==================================================
+-- 2. TRANSLATIONS
+--==================================================
+
 local Translations = {
-    ["English"] = {
-        ["Main"] = "Main", ["visual"] = "Visual", ["Cilent"] = "Client", ["pvp"] = "PvP", ["farm"] = "Farm", ["trading"] = "Trading", ["setting"] = "Settings",
-        ["Information"] = "Information", ["Stats"] = "Stats", ["ESP"] = "ESP", ["Environment"] = "Environment", ["Utilities"] = "Utilities", ["Chest Farm"] = "Chest Farm", ["Tools"] = "Tools", ["Options"] = "Options",
-        ["Ping stat"] = "Ping stat", ["Server time"] = "Server time", ["Chest stat"] = "Chest stat", ["ESP Chest"] = "ESP Chest", ["ESP Boss"] = "ESP Boss", ["Fullbright"] = "Fullbright", ["Remove Fog"] = "Remove Fog", ["Anti-AFK"] = "Anti-AFK", ["Server Hop"] = "Server Hop", ["Auto Chest"] = "Auto Chest", ["Items Finder"] = "Items Finder", ["Trading value"] = "Trading value", ["Save config"] = "Save config", ["Enable Buttons"] = "Enable Buttons"
+    English = {
+        Main = "Main",
+        visual = "Visual",
+        Cilent = "Client",
+        pvp = "PvP",
+        farm = "Farm",
+        trading = "Trading",
+        setting = "Settings",
+
+        Information = "Information",
+        Stats = "Stats",
+        ESP = "ESP",
+        Environment = "Environment",
+        Utilities = "Utilities",
+        ["Chest Farm"] = "Chest Farm",
+        Tools = "Tools",
+        Options = "Options",
+
+        ["Ping stat"] = "Ping stat",
+        ["Server time"] = "Server time",
+        ["Chest stat"] = "Chest stat",
+        ["ESP Chest"] = "ESP Chest",
+        ["ESP Boss"] = "ESP Boss",
+        Fullbright = "Fullbright",
+        ["Remove Fog"] = "Remove Fog",
+        ["Anti-AFK"] = "Anti-AFK",
+        ["Server Hop"] = "Server Hop",
+        ["Auto Chest"] = "Auto Chest",
+        ["Items Finder"] = "Items Finder",
+        ["Trading value"] = "Trading value",
+        ["Save config"] = "Save config",
+        ["Enable Buttons"] = "Enable Buttons"
     },
+
     ["Tiếng Việt"] = {
-        ["Main"] = "Chính", ["visual"] = "Hình ảnh", ["Cilent"] = "Hệ thống", ["pvp"] = "Chiến đấu", ["farm"] = "Farm", ["trading"] = "Giao dịch", ["setting"] = "Cài đặt",
-        ["Information"] = "Thông tin", ["Stats"] = "Chỉ số", ["ESP"] = "Hiển thị ESP", ["Environment"] = "Môi trường", ["Utilities"] = "Tiện ích", ["Chest Farm"] = "Farm Rương", ["Tools"] = "Công cụ", ["Options"] = "Tùy chọn",
-        ["Ping stat"] = "Bảng Ping", ["Server time"] = "Thời gian Server", ["Chest stat"] = "Thống kê Rương", ["ESP Chest"] = "ESP Rương", ["ESP Boss"] = "ESP Boss", ["Fullbright"] = "Độ sáng tối đa", ["Remove Fog"] = "Xóa sương mù", ["Anti-AFK"] = "Chống AFK", ["Server Hop"] = "Đổi Server", ["Auto Chest"] = "Tự động nhặt rương", ["Items Finder"] = "Tìm vật phẩm", ["Trading value"] = "Bảng giá Trade", ["Save config"] = "Lưu cấu hình", ["Enable Buttons"] = "Bật nút kĩ năng"
+        Main = "Chính",
+        visual = "Hình ảnh",
+        Cilent = "Hệ thống",
+        pvp = "Chiến đấu",
+        farm = "Farm",
+        trading = "Giao dịch",
+        setting = "Cài đặt",
+
+        Information = "Thông tin",
+        Stats = "Chỉ số",
+        ESP = "Hiển thị ESP",
+        Environment = "Môi trường",
+        Utilities = "Tiện ích",
+        ["Chest Farm"] = "Farm Rương",
+        Tools = "Công cụ",
+        Options = "Tùy chọn",
+
+        ["Ping stat"] = "Bảng Ping",
+        ["Server time"] = "Thời gian Server",
+        ["Chest stat"] = "Thống kê Rương",
+        ["ESP Chest"] = "ESP Rương",
+        ["ESP Boss"] = "ESP Boss",
+        Fullbright = "Độ sáng tối đa",
+        ["Remove Fog"] = "Xóa sương mù",
+        ["Anti-AFK"] = "Chống AFK",
+        ["Server Hop"] = "Đổi Server",
+        ["Auto Chest"] = "Tự động nhặt rương",
+        ["Items Finder"] = "Tìm vật phẩm",
+        ["Trading value"] = "Bảng giá Trade",
+        ["Save config"] = "Lưu cấu hình",
+        ["Enable Buttons"] = "Bật nút kỹ năng"
     }
 }
 
 local TranslatableLabels = {}
 
 local function RegisterTranslation(obj, key)
-    table.insert(TranslatableLabels, {obj = obj, key = key})
-    local currentLang = _G.ReaperHubConfig.Language or "English"
-    if Translations[currentLang] and Translations[currentLang][key] then
-        obj.Text = Translations[currentLang][key]
-    else
-        obj.Text = key
-    end
+    table.insert(TranslatableLabels, {
+        obj = obj,
+        key = key
+    })
+
+    local lang = Translations[Config.Language] or Translations.English
+    obj.Text = lang[key] or key
 end
 
 local function ApplyLanguage(lang)
-    _G.ReaperHubConfig.Language = lang
-    if _G.ReaperHubConfig.AutoSave then SaveConfig() end
-    
+    if not Translations[lang] then
+        lang = "English"
+    end
+
+    Config.Language = lang
+
     for _, item in ipairs(TranslatableLabels) do
         if item.obj and item.obj.Parent then
-            local translated = Translations[lang] and Translations[lang][item.key]
-            if translated then
-                item.obj.Text = translated
-            end
+            local dictionary = Translations[lang]
+            item.obj.Text = dictionary[item.key] or item.key
         end
+    end
+
+    if Config.AutoSave then
+        SaveConfig()
     end
 end
 
--- ==========================================
--- KHUNG GUI CHÍNH
--- ==========================================
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "ReaperHub_GUI"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.Parent = CoreGui
+--==================================================
+-- 3. THEME & HELPERS
+--==================================================
+
+local Theme = {
+    Background = Color3.fromRGB(18, 18, 18),
+    Container = Color3.fromRGB(28, 28, 28),
+    Secondary = Color3.fromRGB(35, 35, 35),
+    Button = Color3.fromRGB(50, 50, 50),
+    Border = Color3.fromRGB(60, 60, 60),
+    White = Color3.fromRGB(240, 240, 240),
+    Gray = Color3.fromRGB(160, 160, 160),
+    Red = Color3.fromRGB(150, 40, 40)
+}
+
+local function Corner(obj, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius or 4)
+    corner.Parent = obj
+    return corner
+end
+
+local function Stroke(obj, color, thickness)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = color or Theme.Border
+    stroke.Thickness = thickness or 1
+    stroke.Parent = obj
+    return stroke
+end
+
+local function New(className, properties, parent)
+    local obj = Instance.new(className)
+
+    for property, value in pairs(properties or {}) do
+        obj[property] = value
+    end
+
+    obj.Parent = parent
+    return obj
+end
+
+local orderCounter = 0
+
+local function GetNextOrder()
+    orderCounter += 1
+    return orderCounter
+end
+
+local function SaveIfEnabled()
+    if Config.AutoSave then
+        SaveConfig()
+    end
+end
+
+local function CreateLabel(parent, text, size, position)
+    return New("TextLabel", {
+        Size = size,
+        Position = position or UDim2.new(),
+        BackgroundTransparency = 1,
+        Text = text,
+        TextColor3 = Theme.White,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, parent)
+end
+
+--==================================================
+-- 4. GUI ROOT
+--==================================================
+
+local ScreenGui = New("ScreenGui", {
+    Name = "ReaperHub_GUI",
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+}, CoreGui)
 
 local ScriptCache = {}
 
-local ToggleBtn = Instance.new("TextButton")
-ToggleBtn.Size = UDim2.new(0, 45, 0, 45)
-ToggleBtn.Position = UDim2.new(0, 20, 0.55, 0)
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-ToggleBtn.Text = "R"
-ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ToggleBtn.Font = Enum.Font.GothamBold
-ToggleBtn.TextSize = 18
-ToggleBtn.Parent = ScreenGui
-Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(1, 0)
+local ToggleBtn = New("TextButton", {
+    Size = UDim2.new(0, 45, 0, 45),
+    Position = UDim2.new(0, 20, 0.55, 0),
+    BackgroundColor3 = Color3.fromRGB(20, 20, 20),
+    Text = "R",
+    TextColor3 = Color3.new(1, 1, 1),
+    Font = Enum.Font.GothamBold,
+    TextSize = 18
+}, ScreenGui)
 
-local ToggleStroke = Instance.new("UIStroke", ToggleBtn)
-ToggleStroke.Color = Color3.fromRGB(255, 255, 255)
-ToggleStroke.Thickness = 1.5
+Corner(ToggleBtn, 100)
+Stroke(ToggleBtn, Color3.new(1, 1, 1), 1.5)
 
-local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 520, 0, 310)
-MainFrame.Position = UDim2.new(0.5, -260, 0.5, -155)
-MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
-MainFrame.Active = true
-MainFrame.Draggable = true
-MainFrame.Parent = ScreenGui
-Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 6)
+local MainFrame = New("Frame", {
+    Size = UDim2.new(0, 520, 0, 310),
+    Position = UDim2.new(0.5, -260, 0.5, -155),
+    BackgroundColor3 = Theme.Background,
+    Active = true,
+    Draggable = true
+}, ScreenGui)
 
-local MainStroke = Instance.new("UIStroke", MainFrame)
-MainStroke.Color = Color3.fromRGB(255, 255, 255)
-MainStroke.Thickness = 1.5
+Corner(MainFrame, 6)
+Stroke(MainFrame, Color3.new(1, 1, 1), 1.5)
 
-local TitleText = Instance.new("TextLabel")
-TitleText.Size = UDim2.new(1, 0, 0, 32)
-TitleText.BackgroundTransparency = 1
-TitleText.Text = "ReaperHub"
-TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
-TitleText.Font = Enum.Font.GothamBold
-TitleText.TextSize = 15
-TitleText.Parent = MainFrame
+New("TextLabel", {
+    Size = UDim2.new(1, 0, 0, 32),
+    BackgroundTransparency = 1,
+    Text = "ReaperHub",
+    TextColor3 = Color3.new(1, 1, 1),
+    Font = Enum.Font.GothamBold,
+    TextSize = 15
+}, MainFrame)
 
-local TabScroll = Instance.new("ScrollingFrame")
-TabScroll.Size = UDim2.new(1, -20, 0, 32)
-TabScroll.Position = UDim2.new(0, 10, 0, 35)
-TabScroll.BackgroundTransparency = 1
-TabScroll.CanvasSize = UDim2.new(0, 650, 0, 0)
-TabScroll.ScrollBarThickness = 0
-TabScroll.Parent = MainFrame
+--==================================================
+-- 5. TAB SYSTEM
+--==================================================
 
-local TabListLayout = Instance.new("UIListLayout", TabScroll)
-TabListLayout.FillDirection = Enum.FillDirection.Horizontal
-TabListLayout.Padding = UDim.new(0, 6)
+local TabScroll = New("ScrollingFrame", {
+    Size = UDim2.new(1, -20, 0, 32),
+    Position = UDim2.new(0, 10, 0, 35),
+    BackgroundTransparency = 1,
+    CanvasSize = UDim2.new(),
+    AutomaticCanvasSize = Enum.AutomaticSize.X,
+    ScrollBarThickness = 0,
+    ScrollingDirection = Enum.ScrollingDirection.X
+}, MainFrame)
 
-local PagesContainer = Instance.new("Frame")
-PagesContainer.Size = UDim2.new(1, -20, 1, -80)
-PagesContainer.Position = UDim2.new(0, 10, 0, 72)
-PagesContainer.BackgroundTransparency = 1
-PagesContainer.ClipsDescendants = true
-PagesContainer.Parent = MainFrame
+local TabListLayout = New("UIListLayout", {
+    FillDirection = Enum.FillDirection.Horizontal,
+    Padding = UDim.new(0, 6),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, TabScroll)
+
+local PagesContainer = New("Frame", {
+    Size = UDim2.new(1, -20, 1, -80),
+    Position = UDim2.new(0, 10, 0, 72),
+    BackgroundTransparency = 1,
+    ClipsDescendants = true
+}, MainFrame)
 
 local tabs = {}
-local function CreateTab(nameKey, isFirst)
-    local TabBtn = Instance.new("TextButton")
-    TabBtn.Size = UDim2.new(0, 85, 1, 0)
-    TabBtn.BackgroundColor3 = isFirst and Color3.fromRGB(50, 50, 50) or Color3.fromRGB(25, 25, 25)
-    TabBtn.TextColor3 = isFirst and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(160, 160, 160)
-    TabBtn.Font = Enum.Font.GothamMedium
-    TabBtn.TextSize = 13
-    TabBtn.Parent = TabScroll
-    Instance.new("UICorner", TabBtn).CornerRadius = UDim.new(0, 4)
-    
-    RegisterTranslation(TabBtn, nameKey)
-    
-    local Page = Instance.new("ScrollingFrame")
-    Page.Size = UDim2.new(1, 0, 1, 0)
-    Page.BackgroundTransparency = 1
-    Page.CanvasSize = UDim2.new(0, 0, 0, 500)
-    Page.ScrollBarThickness = 6
-    Page.Visible = isFirst
-    Page.Parent = PagesContainer
 
-    local PageLayout = Instance.new("UIListLayout", Page)
-    PageLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    PageLayout.Padding = UDim.new(0, 6)
-    
-    table.insert(tabs, {btn = TabBtn, page = Page})
+local function CreateTab(nameKey, isFirst)
+    local TabBtn = New("TextButton", {
+        Size = UDim2.new(0, 85, 1, 0),
+        BackgroundColor3 = isFirst and Theme.Button or Color3.fromRGB(25, 25, 25),
+        TextColor3 = isFirst and Theme.White or Theme.Gray,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 13,
+        LayoutOrder = #tabs + 1
+    }, TabScroll)
+
+    Corner(TabBtn, 4)
+    RegisterTranslation(TabBtn, nameKey)
+
+    local Page = New("ScrollingFrame", {
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        CanvasSize = UDim2.new(),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ScrollBarThickness = 5,
+        ScrollBarImageColor3 = Theme.Gray,
+        Visible = isFirst
+    }, PagesContainer)
+
+    local PageLayout = New("UIListLayout", {
+        SortOrder = Enum.SortOrder.LayoutOrder,
+        Padding = UDim.new(0, 6)
+    }, Page)
+
+    table.insert(tabs, {
+        btn = TabBtn,
+        page = Page
+    })
+
+    TabBtn.Activated:Connect(function()
+        for _, tab in ipairs(tabs) do
+            tab.page.Visible = false
+            tab.btn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+            tab.btn.TextColor3 = Theme.Gray
+        end
+
+        Page.Visible = true
+        TabBtn.BackgroundColor3 = Theme.Button
+        TabBtn.TextColor3 = Theme.White
+    end)
+
     return Page
 end
 
@@ -188,696 +367,1099 @@ local FarmPage = CreateTab("farm", false)
 local TradingPage = CreateTab("trading", false)
 local SettingPage = CreateTab("setting", false)
 
-for _, t in ipairs(tabs) do
-    t.btn.Activated:Connect(function()
-        for _, otherT in ipairs(tabs) do
-            otherT.page.Visible = false
-            otherT.btn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-            otherT.btn.TextColor3 = Color3.fromRGB(160, 160, 160)
-        end
-        t.page.Visible = true
-        t.btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-        t.btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    end)
-end
+--==================================================
+-- 6. MODULE LOADER
+--==================================================
 
 local function RunRaw(rawUrl)
-    if not rawUrl or rawUrl == "" then return end
+    if not rawUrl or rawUrl == "" then
+        return
+    end
+
     task.spawn(function()
         if not ScriptCache[rawUrl] then
-            local success, code = pcall(function() return game:HttpGet(rawUrl .. "?v=" .. tick()) end)
-            if success and code then ScriptCache[rawUrl] = code end
+            local success, code = pcall(function()
+                return game:HttpGet(rawUrl .. "?v=" .. tick())
+            end)
+
+            if not success or type(code) ~= "string" then
+                warn("[ReaperHub] Failed to download:", rawUrl)
+                return
+            end
+
+            ScriptCache[rawUrl] = code
         end
-        if ScriptCache[rawUrl] then loadstring(ScriptCache[rawUrl])() end
+
+        local success, result = pcall(function()
+            local fn = loadstring(ScriptCache[rawUrl])
+
+            if not fn then
+                error("loadstring failed")
+            end
+
+            return fn()
+        end)
+
+        if not success then
+            warn("[ReaperHub] Module error:", result)
+        end
     end)
 end
 
-local orderCounter = 0
-local function GetNextOrder()
-    orderCounter = orderCounter + 1
-    return orderCounter
+local URLs = {
+    Ping = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/Ping.lua",
+    ServerTime = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/ServerTime.lua",
+    ChestStat = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/ChestStat.lua",
+
+    ESPChest = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/EspChest.lua",
+    ESPBoss = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/EspBoss.lua",
+    Fullbright = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/Fullbright.lua",
+    RemoveFog = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/RemoveFog.lua",
+
+    AntiAFK = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/AntiAFK.lua",
+    ServerHop = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/ServerHop.lua",
+
+    AutoChest = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/AutoChest.lua",
+    SkillButtons = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/SkillButtons.lua",
+
+    ItemsFinder = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/ItemsFinder.lua",
+    TradingValue = "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/TradingValue.lua"
+}
+
+--==================================================
+-- 7. SECTION HEADER
+--==================================================
+
+local function AddSectionHeader(parent, title)
+    local label = New("TextLabel", {
+        Size = UDim2.new(1, 0, 0, 22),
+        BackgroundTransparency = 1,
+        Text = title,
+        TextColor3 = Color3.fromRGB(150, 150, 150),
+        Font = Enum.Font.GothamBold,
+        TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        LayoutOrder = GetNextOrder()
+    }, parent)
+
+    return label
 end
 
-local function AddSectionHeader(parentContainer, titleText)
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, 0, 0, 22)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = titleText
-    lbl.TextColor3 = Color3.fromRGB(150, 150, 150)
-    lbl.Font = Enum.Font.GothamBold
-    lbl.TextSize = 13
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.LayoutOrder = GetNextOrder()
-    lbl.Parent = parentContainer
-    return lbl
-end
+--==================================================
+-- 8. TOGGLE BUTTON
+--==================================================
 
-local function AddBtn(parentContainer, btnNameKey, rawUrl)
-    local Container = Instance.new("Frame")
-    Container.Size = UDim2.new(1, 0, 0, 36)
-    Container.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-    Container.LayoutOrder = GetNextOrder()
-    Container.Parent = parentContainer
-    Instance.new("UICorner", Container).CornerRadius = UDim.new(0, 4)
-    
-    local Strk = Instance.new("UIStroke", Container)
-    Strk.Color = Color3.fromRGB(60, 60, 60)
+local function AddBtn(parent, nameKey, rawUrl)
+    local container = New("Frame", {
+        Size = UDim2.new(1, 0, 0, 36),
+        BackgroundColor3 = Theme.Container,
+        LayoutOrder = GetNextOrder()
+    }, parent)
 
-    local TextLbl = Instance.new("TextLabel")
-    TextLbl.Size = UDim2.new(1, -60, 1, 0)
-    TextLbl.Position = UDim2.new(0, 10, 0, 0)
-    TextLbl.BackgroundTransparency = 1
-    TextLbl.TextColor3 = Color3.fromRGB(240, 240, 240)
-    TextLbl.Font = Enum.Font.GothamMedium
-    TextLbl.TextSize = 13
-    TextLbl.TextXAlignment = Enum.TextXAlignment.Left
-    TextLbl.Parent = Container
+    Corner(container, 4)
+    Stroke(container)
 
-    RegisterTranslation(TextLbl, btnNameKey)
+    local label = CreateLabel(
+        container,
+        nameKey,
+        UDim2.new(1, -65, 1, 0),
+        UDim2.new(0, 10, 0, 0)
+    )
 
-    local SwitchBtn = Instance.new("TextButton")
-    SwitchBtn.Size = UDim2.new(0, 44, 0, 22)
-    SwitchBtn.Position = UDim2.new(1, -54, 0.5, -11)
-    SwitchBtn.Text = ""
-    SwitchBtn.Parent = Container
-    Instance.new("UICorner", SwitchBtn).CornerRadius = UDim.new(1, 0)
+    RegisterTranslation(label, nameKey)
 
-    local Knob = Instance.new("Frame")
-    Knob.Size = UDim2.new(0, 18, 0, 18)
-    Knob.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
-    Knob.Parent = SwitchBtn
-    Instance.new("UICorner", Knob).CornerRadius = UDim.new(1, 0)
+    local switch = New("TextButton", {
+        Size = UDim2.new(0, 44, 0, 22),
+        Position = UDim2.new(1, -54, 0.5, -11),
+        Text = "",
+        BackgroundColor3 = Theme.Button
+    }, container)
 
-    local isOn = false
-    if btnNameKey == "Save config" then
-        isOn = _G.ReaperHubConfig.AutoSave
-    elseif btnNameKey == "Enable Buttons" then
-        isOn = _G.ReaperHubConfig.SkillButtonsActive
+    Corner(switch, 100)
+
+    local knob = New("Frame", {
+        Size = UDim2.new(0, 18, 0, 18),
+        Position = UDim2.new(0, 2, 0.5, -9),
+        BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+    }, switch)
+
+    Corner(knob, 100)
+
+    local isOn
+
+    if nameKey == "Save config" then
+        isOn = Config.AutoSave
+    elseif nameKey == "Enable Buttons" then
+        isOn = Config.SkillButtonsActive
     else
-        isOn = _G.ReaperHubConfig.Toggles[btnNameKey] or false
+        isOn = Config.Toggles[nameKey] == true
     end
 
-    local function updateVisual(state)
-        SwitchBtn.BackgroundColor3 = state and Color3.fromRGB(200, 200, 200) or Color3.fromRGB(50, 50, 50)
-        Knob.BackgroundColor3 = state and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(220, 220, 220)
-        Knob.Position = state and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)
+    local function Update(state)
+        switch.BackgroundColor3 =
+            state and Color3.fromRGB(200, 200, 200) or Theme.Button
+
+        knob.BackgroundColor3 =
+            state and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(220, 220, 220)
+
+        knob.Position =
+            state and UDim2.new(1, -20, 0.5, -9)
+            or UDim2.new(0, 2, 0.5, -9)
     end
 
-    updateVisual(isOn)
-    if isOn and btnNameKey ~= "Save config" and rawUrl ~= "" then RunRaw(rawUrl) end
+    Update(isOn)
 
-    SwitchBtn.Activated:Connect(function()
+    if isOn and nameKey ~= "Save config" and rawUrl ~= "" then
+        RunRaw(rawUrl)
+    end
+
+    switch.Activated:Connect(function()
         isOn = not isOn
-        updateVisual(isOn)
+        Update(isOn)
 
-        if btnNameKey == "Save config" then
-            _G.ReaperHubConfig.AutoSave = isOn
+        if nameKey == "Save config" then
+            Config.AutoSave = isOn
             SaveConfig()
-        elseif btnNameKey == "Enable Buttons" then
-            _G.ReaperHubConfig.SkillButtonsActive = isOn
-            if _G.ReaperHubConfig.AutoSave then SaveConfig() end
+
+        elseif nameKey == "Enable Buttons" then
+            Config.SkillButtonsActive = isOn
+            SaveIfEnabled()
             RunRaw(rawUrl)
+
         else
-            _G.ReaperHubConfig.Toggles[btnNameKey] = isOn
-            if _G.ReaperHubConfig.AutoSave then SaveConfig() end
+            Config.Toggles[nameKey] = isOn
+            SaveIfEnabled()
             RunRaw(rawUrl)
         end
     end)
+
+    return container
 end
 
-local function AddClickBtn(parentContainer, btnNameKey, rawUrl)
-    local Container = Instance.new("Frame")
-    Container.Size = UDim2.new(1, 0, 0, 36)
-    Container.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-    Container.LayoutOrder = GetNextOrder()
-    Container.Parent = parentContainer
-    Instance.new("UICorner", Container).CornerRadius = UDim.new(0, 4)
-    
-    local Strk = Instance.new("UIStroke", Container)
-    Strk.Color = Color3.fromRGB(60, 60, 60)
+--==================================================
+-- 9. CLICK BUTTON
+--==================================================
 
-    local ClickBtn = Instance.new("TextButton")
-    ClickBtn.Size = UDim2.new(1, 0, 1, 0)
-    ClickBtn.BackgroundTransparency = 1
-    ClickBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
-    ClickBtn.Font = Enum.Font.GothamMedium
-    ClickBtn.TextSize = 13
-    ClickBtn.Parent = Container
+local function AddClickBtn(parent, nameKey, rawUrl)
+    local container = New("Frame", {
+        Size = UDim2.new(1, 0, 0, 36),
+        BackgroundColor3 = Theme.Container,
+        LayoutOrder = GetNextOrder()
+    }, parent)
 
-    RegisterTranslation(ClickBtn, btnNameKey)
+    Corner(container, 4)
+    Stroke(container)
 
-    ClickBtn.Activated:Connect(function()
-        Container.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-        task.delay(0.15, function() Container.BackgroundColor3 = Color3.fromRGB(28, 28, 28) end)
+    local button = New("TextButton", {
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        Text = nameKey,
+        TextColor3 = Theme.White,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 13
+    }, container)
+
+    RegisterTranslation(button, nameKey)
+
+    button.Activated:Connect(function()
+        container.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+
+        task.delay(0.15, function()
+            if container.Parent then
+                container.BackgroundColor3 = Theme.Container
+            end
+        end)
+
         RunRaw(rawUrl)
     end)
+
+    return container
 end
 
-local function AddLanguageDropdown(parentContainer)
-    local DropdownContainer = Instance.new("Frame")
-    DropdownContainer.Size = UDim2.new(1, 0, 0, 36)
-    DropdownContainer.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-    DropdownContainer.ClipsDescendants = true
-    DropdownContainer.LayoutOrder = GetNextOrder()
-    DropdownContainer.Parent = parentContainer
-    Instance.new("UICorner", DropdownContainer).CornerRadius = UDim.new(0, 4)
-    
-    local DropStroke = Instance.new("UIStroke", DropdownContainer)
-    DropStroke.Color = Color3.fromRGB(60, 60, 60)
+--==================================================
+-- 10. LANGUAGE DROPDOWN
+--==================================================
 
-    local DropHeader = Instance.new("TextButton")
-    DropHeader.Size = UDim2.new(1, 0, 0, 36)
-    DropHeader.BackgroundTransparency = 1
-    DropHeader.Text = ""
-    DropHeader.Parent = DropdownContainer
+local function AddLanguageDropdown(parent)
+    local container = New("Frame", {
+        Size = UDim2.new(1, 0, 0, 36),
+        BackgroundColor3 = Theme.Container,
+        ClipsDescendants = true,
+        LayoutOrder = GetNextOrder()
+    }, parent)
 
-    local TitleLbl = Instance.new("TextLabel")
-    TitleLbl.Size = UDim2.new(0.6, 0, 1, 0)
-    TitleLbl.Position = UDim2.new(0, 10, 0, 0)
-    TitleLbl.BackgroundTransparency = 1
-    TitleLbl.Text = "Language: " .. (_G.ReaperHubConfig.Language or "English")
-    TitleLbl.TextColor3 = Color3.fromRGB(240, 240, 240)
-    TitleLbl.Font = Enum.Font.GothamMedium
-    TitleLbl.TextSize = 13
-    TitleLbl.TextXAlignment = Enum.TextXAlignment.Left
-    TitleLbl.Parent = DropHeader
+    Corner(container, 4)
+    Stroke(container)
 
-    local ArrowLbl = Instance.new("TextLabel")
-    ArrowLbl.Size = UDim2.new(0, 30, 1, 0)
-    ArrowLbl.Position = UDim2.new(1, -35, 0, 0)
-    ArrowLbl.BackgroundTransparency = 1
-    ArrowLbl.Text = ">"
-    ArrowLbl.TextColor3 = Color3.fromRGB(200, 200, 200)
-    ArrowLbl.Font = Enum.Font.GothamBold
-    ArrowLbl.TextSize = 14
-    ArrowLbl.Parent = DropHeader
+    local header = New("TextButton", {
+        Size = UDim2.new(1, 0, 0, 36),
+        BackgroundTransparency = 1,
+        Text = ""
+    }, container)
 
-    local OptionHolder = Instance.new("Frame")
-    OptionHolder.Size = UDim2.new(1, 0, 0, 70)
-    OptionHolder.Position = UDim2.new(0, 0, 0, 36)
-    OptionHolder.BackgroundTransparency = 1
-    OptionHolder.Parent = DropdownContainer
+    local title = CreateLabel(
+        header,
+        "Language: " .. Config.Language,
+        UDim2.new(0.8, 0, 1, 0),
+        UDim2.new(0, 10, 0, 0)
+    )
 
-    local OptionList = Instance.new("UIListLayout", OptionHolder)
-    OptionList.SortOrder = Enum.SortOrder.LayoutOrder
-    OptionList.Padding = UDim.new(0, 4)
+    local arrow = New("TextLabel", {
+        Size = UDim2.new(0, 30, 1, 0),
+        Position = UDim2.new(1, -35, 0, 0),
+        BackgroundTransparency = 1,
+        Text = ">",
+        TextColor3 = Theme.White,
+        Font = Enum.Font.GothamBold,
+        TextSize = 14
+    }, header)
 
-    local isOpen = false
+    local holder = New("Frame", {
+        Size = UDim2.new(1, 0, 0, 66),
+        Position = UDim2.new(0, 0, 0, 38),
+        BackgroundTransparency = 1
+    }, container)
+
+    New("UIListLayout", {
+        Padding = UDim.new(0, 3),
+        SortOrder = Enum.SortOrder.LayoutOrder
+    }, holder)
+
+    local opened = false
+
     for _, lang in ipairs({"English", "Tiếng Việt"}) do
-        local OptionBtn = Instance.new("TextButton")
-        OptionBtn.Size = UDim2.new(1, -12, 0, 30)
-        OptionBtn.Position = UDim2.new(0, 6, 0, 0)
-        OptionBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-        OptionBtn.Text = lang
-        OptionBtn.TextColor3 = (_G.ReaperHubConfig.Language == lang) and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(150, 150, 150)
-        OptionBtn.Font = Enum.Font.GothamMedium
-        OptionBtn.TextSize = 13
-        OptionBtn.Parent = OptionHolder
-        Instance.new("UICorner", OptionBtn).CornerRadius = UDim.new(0, 4)
+        local option = New("TextButton", {
+            Size = UDim2.new(1, -12, 0, 30),
+            BackgroundColor3 = Color3.fromRGB(20, 20, 20),
+            Text = lang,
+            TextColor3 = Config.Language == lang and Theme.White or Theme.Gray,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 13
+        }, holder)
 
-        OptionBtn.Activated:Connect(function()
-            isOpen = false
-            ArrowLbl.Text = ">"
-            DropdownContainer:TweenSize(UDim2.new(1, 0, 0, 36), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.2, true)
-            
+        Corner(option, 4)
+
+        option.Activated:Connect(function()
             ApplyLanguage(lang)
-            TitleLbl.Text = "Language: " .. lang
-            
-            for _, child in ipairs(OptionHolder:GetChildren()) do
+            title.Text = "Language: " .. lang
+
+            for _, child in ipairs(holder:GetChildren()) do
                 if child:IsA("TextButton") then
-                    child.TextColor3 = (child.Text == lang) and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(150, 150, 150)
+                    child.TextColor3 =
+                        child.Text == lang and Theme.White or Theme.Gray
                 end
             end
+
+            opened = false
+            arrow.Text = ">"
+
+            container:TweenSize(
+                UDim2.new(1, 0, 0, 36),
+                Enum.EasingDirection.Out,
+                Enum.EasingStyle.Quad,
+                0.2,
+                true
+            )
         end)
     end
 
-    DropHeader.Activated:Connect(function()
-        isOpen = not isOpen
-        ArrowLbl.Text = isOpen and "v" or ">"
-        DropdownContainer:TweenSize(UDim2.new(1, 0, 0, isOpen and 108 or 36), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.2, true)
+    header.Activated:Connect(function()
+        opened = not opened
+        arrow.Text = opened and "v" or ">"
+
+        container:TweenSize(
+            UDim2.new(1, 0, 0, opened and 108 or 36),
+            Enum.EasingDirection.Out,
+            Enum.EasingStyle.Quad,
+            0.2,
+            true
+        )
     end)
 end
 
--- ==========================================
--- GÁN NỘI DUNG CÁC TRANG
--- ==========================================
+--==================================================
+-- 11. MAIN PAGE
+--==================================================
 
--- MAIN PAGE
 AddSectionHeader(MainPage, "Information")
 
-local InfoFrame = Instance.new("Frame")
-InfoFrame.Size = UDim2.new(1, 0, 0, 120)
-InfoFrame.BackgroundTransparency = 1
-InfoFrame.LayoutOrder = GetNextOrder()
-InfoFrame.Parent = MainPage
+local InfoFrame = New("Frame", {
+    Size = UDim2.new(1, 0, 0, 120),
+    BackgroundTransparency = 1,
+    LayoutOrder = GetNextOrder()
+}, MainPage)
 
-local LeftInfo = Instance.new("Frame")
-LeftInfo.Size = UDim2.new(0.5, -5, 1, 0)
-LeftInfo.BackgroundTransparency = 1
-LeftInfo.Parent = InfoFrame
+local LeftInfo = New("Frame", {
+    Size = UDim2.new(0.5, -5, 1, 0),
+    BackgroundTransparency = 1
+}, InfoFrame)
 
-local InfoLayout = Instance.new("UIListLayout", LeftInfo)
-InfoLayout.Padding = UDim.new(0, 8)
+New("UIListLayout", {
+    Padding = UDim.new(0, 8)
+}, LeftInfo)
 
 local function CreateInfoLabel(text)
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, 0, 0, 34)
-    lbl.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-    lbl.Text = text
-    lbl.TextColor3 = Color3.fromRGB(240, 240, 240)
-    lbl.Font = Enum.Font.GothamMedium
-    lbl.TextSize = 13
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    
-    local pad = Instance.new("UIPadding", lbl)
-    pad.PaddingLeft = UDim.new(0, 10)
-    Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 4)
-    
-    local strk = Instance.new("UIStroke", lbl)
-    strk.Color = Color3.fromRGB(60, 60, 60)
-    lbl.Parent = LeftInfo
-    return lbl
+    local label = New("TextLabel", {
+        Size = UDim2.new(1, 0, 0, 34),
+        BackgroundColor3 = Theme.Container,
+        Text = "  " .. text,
+        TextColor3 = Theme.White,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, LeftInfo)
+
+    Corner(label, 4)
+    Stroke(label)
+
+    return label
 end
 
 CreateInfoLabel("Name: " .. player.Name)
 CreateInfoLabel("Age: " .. player.AccountAge .. " days")
+
 local FPSLabel = CreateInfoLabel("FPS: ...")
 
-local RightContainer = Instance.new("Frame")
-RightContainer.Size = UDim2.new(0.5, -5, 1, 0)
-RightContainer.Position = UDim2.new(0.5, 5, 0, 0)
-RightContainer.BackgroundTransparency = 1
-RightContainer.Parent = InfoFrame
+local RightContainer = New("Frame", {
+    Size = UDim2.new(0.5, -5, 1, 0),
+    Position = UDim2.new(0.5, 5, 0, 0),
+    BackgroundTransparency = 1
+}, InfoFrame)
 
-local AvatarFrame = Instance.new("Frame")
-AvatarFrame.Size = UDim2.new(0, 120, 0, 120)
-AvatarFrame.AnchorPoint = Vector2.new(0.5, 0)
-AvatarFrame.Position = UDim2.new(0.5, 0, 0, 0)
-AvatarFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-AvatarFrame.Parent = RightContainer
-Instance.new("UICorner", AvatarFrame).CornerRadius = UDim.new(0, 4)
+local AvatarFrame = New("Frame", {
+    Size = UDim2.new(0, 120, 0, 120),
+    AnchorPoint = Vector2.new(0.5, 0),
+    Position = UDim2.new(0.5, 0, 0, 0),
+    BackgroundColor3 = Theme.Container
+}, RightContainer)
 
-local AvStroke = Instance.new("UIStroke", AvatarFrame)
-AvStroke.Color = Color3.fromRGB(255, 255, 255)
-AvStroke.Thickness = 1.5
+Corner(AvatarFrame, 4)
+Stroke(AvatarFrame, Color3.new(1, 1, 1), 1.5)
 
-local AvatarImage = Instance.new("ImageLabel")
-AvatarImage.Size = UDim2.new(1, -8, 1, -8)
-AvatarImage.Position = UDim2.new(0, 4, 0, 4)
-AvatarImage.BackgroundTransparency = 1
-AvatarImage.Image = "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=420&h=420"
-AvatarImage.Parent = AvatarFrame
+local AvatarImage = New("ImageLabel", {
+    Size = UDim2.new(1, -8, 1, -8),
+    Position = UDim2.new(0, 4, 0, 4),
+    BackgroundTransparency = 1,
+    Image = "rbxthumb://type=AvatarHeadShot&id="
+        .. player.UserId .. "&w=420&h=420"
+}, AvatarFrame)
 
 AddSectionHeader(MainPage, "Stats")
-AddBtn(MainPage, "Ping stat", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/Ping.lua")
-AddBtn(MainPage, "Server time", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/ServerTime.lua")
-AddBtn(MainPage, "Chest stat", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/ChestStat.lua")
+AddBtn(MainPage, "Ping stat", URLs.Ping)
+AddBtn(MainPage, "Server time", URLs.ServerTime)
+AddBtn(MainPage, "Chest stat", URLs.ChestStat)
 
--- VISUAL PAGE
+--==================================================
+-- 12. VISUAL PAGE
+--==================================================
+
 AddSectionHeader(VisualPage, "ESP")
-AddBtn(VisualPage, "ESP Chest", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/EspChest.lua")
-AddBtn(VisualPage, "ESP Boss", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/EspBoss.lua")
+AddBtn(VisualPage, "ESP Chest", URLs.ESPChest)
+AddBtn(VisualPage, "ESP Boss", URLs.ESPBoss)
 
 AddSectionHeader(VisualPage, "Environment")
-AddBtn(VisualPage, "Fullbright", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/Fullbright.lua")
-AddBtn(VisualPage, "Remove Fog", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/RemoveFog.lua")
+AddBtn(VisualPage, "Fullbright", URLs.Fullbright)
+AddBtn(VisualPage, "Remove Fog", URLs.RemoveFog)
 
--- CLIENT PAGE
+--==================================================
+-- 13. CLIENT PAGE
+--==================================================
+
 AddSectionHeader(CilentPage, "Utilities")
-AddBtn(CilentPage, "Anti-AFK", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/AntiAFK.lua")
-AddClickBtn(CilentPage, "Server Hop", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/ServerHop.lua")
+AddBtn(CilentPage, "Anti-AFK", URLs.AntiAFK)
+AddClickBtn(CilentPage, "Server Hop", URLs.ServerHop)
 
--- FARM PAGE
+--==================================================
+-- 14. FARM PAGE
+--==================================================
+
 AddSectionHeader(FarmPage, "Chest Farm")
-AddBtn(FarmPage, "Auto Chest", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/AutoChest.lua")
+AddBtn(FarmPage, "Auto Chest", URLs.AutoChest)
 
--- ==========================================
--- PVP PAGE (DYNAMIC SKILL BUTTONS MANAGER)
--- ==========================================
+--==================================================
+-- 15. PVP PAGE - SKILL BUTTON MANAGER
+--==================================================
+
 AddSectionHeader(PvPPage, "button skill")
-AddBtn(PvPPage, "Enable Buttons", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/SkillButtons.lua")
+
+AddBtn(PvPPage, "Enable Buttons", URLs.SkillButtons)
+
+-- Troll detection
+
+local currentTrollName = "Default"
 
 local function GetCurrentTroll()
-    local success, trollName = pcall(function()
+    local success, result = pcall(function()
         return player.trollge_data.troll_stand.Value
     end)
-    if success and trollName and trollName ~= "" then
-        return tostring(trollName)
+
+    if success and result and tostring(result) ~= "" then
+        return tostring(result)
     end
+
     return "Default"
 end
 
-local currentTrollName = GetCurrentTroll()
-local TrollHeaderLabel = AddSectionHeader(PvPPage, "Troll_User: " .. currentTrollName)
+-- Current Troll header
 
--- Nút Bật/Tắt Move Button
-local moveBtnContainer = Instance.new("Frame")
-moveBtnContainer.Size = UDim2.new(1, 0, 0, 36)
-moveBtnContainer.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-moveBtnContainer.LayoutOrder = GetNextOrder()
-moveBtnContainer.Parent = PvPPage
-Instance.new("UICorner", moveBtnContainer).CornerRadius = UDim.new(0, 4)
-Instance.new("UIStroke", moveBtnContainer).Color = Color3.fromRGB(60, 60, 60)
+local TrollHeaderLabel = AddSectionHeader(
+    PvPPage,
+    "Troll_User: " .. GetCurrentTroll()
+)
 
-local moveBtnText = Instance.new("TextLabel")
-moveBtnText.Size = UDim2.new(1, -60, 1, 0)
-moveBtnText.Position = UDim2.new(0, 10, 0, 0)
-moveBtnText.BackgroundTransparency = 1
-moveBtnText.Text = "Move Button"
-moveBtnText.TextColor3 = Color3.fromRGB(240, 240, 240)
-moveBtnText.Font = Enum.Font.GothamMedium
-moveBtnText.TextSize = 13
-moveBtnText.TextXAlignment = Enum.TextXAlignment.Left
-moveBtnText.Parent = moveBtnContainer
+--==================================================
+-- MOVE MODE
+--==================================================
 
-local moveSwitch = Instance.new("TextButton")
-moveSwitch.Size = UDim2.new(0, 44, 0, 22)
-moveSwitch.Position = UDim2.new(1, -54, 0.5, -11)
-moveSwitch.BackgroundColor3 = _G.ReaperHub_MoveMode and Color3.fromRGB(200, 200, 200) or Color3.fromRGB(50, 50, 50)
-moveSwitch.Text = ""
-moveSwitch.Parent = moveBtnContainer
-Instance.new("UICorner", moveSwitch).CornerRadius = UDim.new(1, 0)
+local moveContainer = New("Frame", {
+    Size = UDim2.new(1, 0, 0, 36),
+    BackgroundColor3 = Theme.Container,
+    LayoutOrder = GetNextOrder()
+}, PvPPage)
 
-local moveKnob = Instance.new("Frame")
-moveKnob.Size = UDim2.new(0, 18, 0, 18)
-moveKnob.BackgroundColor3 = _G.ReaperHub_MoveMode and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(220, 220, 220)
-moveKnob.Position = _G.ReaperHub_MoveMode and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)
-moveKnob.Parent = moveSwitch
-Instance.new("UICorner", moveKnob).CornerRadius = UDim.new(1, 0)
+Corner(moveContainer, 4)
+Stroke(moveContainer)
+
+local moveLabel = CreateLabel(
+    moveContainer,
+    "Move Button",
+    UDim2.new(1, -65, 1, 0),
+    UDim2.new(0, 10, 0, 0)
+)
+
+local moveSwitch = New("TextButton", {
+    Size = UDim2.new(0, 44, 0, 22),
+    Position = UDim2.new(1, -54, 0.5, -11),
+    Text = ""
+}, moveContainer)
+
+Corner(moveSwitch, 100)
+
+local moveKnob = New("Frame", {
+    Size = UDim2.new(0, 18, 0, 18)
+}, moveSwitch)
+
+Corner(moveKnob, 100)
+
+local function UpdateMoveMode()
+    local enabled = _G.ReaperHub_MoveMode == true
+
+    moveSwitch.BackgroundColor3 =
+        enabled and Color3.fromRGB(200, 200, 200) or Theme.Button
+
+    moveKnob.BackgroundColor3 =
+        enabled and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(220, 220, 220)
+
+    moveKnob.Position =
+        enabled and UDim2.new(1, -20, 0.5, -9)
+        or UDim2.new(0, 2, 0.5, -9)
+end
+
+UpdateMoveMode()
 
 moveSwitch.Activated:Connect(function()
     _G.ReaperHub_MoveMode = not _G.ReaperHub_MoveMode
-    moveSwitch.BackgroundColor3 = _G.ReaperHub_MoveMode and Color3.fromRGB(200, 200, 200) or Color3.fromRGB(50, 50, 50)
-    moveKnob.BackgroundColor3 = _G.ReaperHub_MoveMode and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(220, 220, 220)
-    moveKnob.Position = _G.ReaperHub_MoveMode and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)
+    UpdateMoveMode()
 end)
 
--- Nút +Add Button
-local AddButtonContainer = Instance.new("Frame")
-AddButtonContainer.Size = UDim2.new(1, 0, 0, 36)
-AddButtonContainer.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-AddButtonContainer.LayoutOrder = GetNextOrder()
-AddButtonContainer.Parent = PvPPage
-Instance.new("UICorner", AddButtonContainer).CornerRadius = UDim.new(0, 4)
-Instance.new("UIStroke", AddButtonContainer).Color = Color3.fromRGB(60, 60, 60)
+--==================================================
+-- ADD SKILL BUTTON
+--==================================================
 
-local AddButtonText = Instance.new("TextButton")
-AddButtonText.Size = UDim2.new(1, 0, 1, 0)
-AddButtonText.BackgroundTransparency = 1
-AddButtonText.Text = "+Add Button"
-AddButtonText.TextColor3 = Color3.fromRGB(240, 240, 240)
-AddButtonText.Font = Enum.Font.GothamMedium
-AddButtonText.TextSize = 13
-AddButtonText.Parent = AddButtonContainer
+local AddButtonContainer = New("Frame", {
+    Size = UDim2.new(1, 0, 0, 36),
+    BackgroundColor3 = Theme.Container,
+    LayoutOrder = GetNextOrder()
+}, PvPPage)
 
-local SkillListContainer = Instance.new("Frame")
-SkillListContainer.Size = UDim2.new(1, 0, 0, 0)
-SkillListContainer.BackgroundTransparency = 1
-SkillListContainer.LayoutOrder = GetNextOrder()
-SkillListContainer.Parent = PvPPage
+Corner(AddButtonContainer, 4)
+Stroke(AddButtonContainer)
 
-local SkillListLayout = Instance.new("UIListLayout", SkillListContainer)
-SkillListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-SkillListLayout.Padding = UDim.new(0, 6)
+local AddButtonText = New("TextButton", {
+    Size = UDim2.new(1, 0, 1, 0),
+    BackgroundTransparency = 1,
+    Text = "+ Add Skill Button",
+    TextColor3 = Theme.White,
+    Font = Enum.Font.GothamMedium,
+    TextSize = 13
+}, AddButtonContainer)
+
+--==================================================
+-- SKILL LIST
+--==================================================
+
+local SkillListContainer = New("Frame", {
+    Size = UDim2.new(1, 0, 0, 0),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundTransparency = 1,
+    LayoutOrder = GetNextOrder()
+}, PvPPage)
+
+local SkillListLayout = New("UIListLayout", {
+    SortOrder = Enum.SortOrder.LayoutOrder,
+    Padding = UDim.new(0, 6)
+}, SkillListContainer)
+
+--==================================================
+-- TOOL DETECTION
+--==================================================
 
 local function GetAvailableTools()
-    local toolList = {}
-    local lp = game:GetService("Players").LocalPlayer
-    local backpack = lp:FindFirstChild("Backpack")
-    local character = lp.Character
+    local result = {}
+    local found = {}
 
-    if backpack then
-        for _, item in ipairs(backpack:GetChildren()) do
-            if item:IsA("Tool") and not table.find(toolList, item.Name) then
-                table.insert(toolList, item.Name)
+    local function AddTools(container)
+        if not container then
+            return
+        end
+
+        for _, item in ipairs(container:GetChildren()) do
+            if item:IsA("Tool") and not found[item.Name] then
+                found[item.Name] = true
+                table.insert(result, item.Name)
             end
         end
     end
-    if character then
-        for _, item in ipairs(character:GetChildren()) do
-            if item:IsA("Tool") and not table.find(toolList, item.Name) then
-                table.insert(toolList, item.Name)
-            end
-        end
-    end
-    return toolList
+
+    AddTools(player:FindFirstChild("Backpack"))
+    AddTools(player.Character)
+
+    table.sort(result)
+
+    return result
 end
 
-local RefreshSkillMenuList -- Khai báo trước để gọi bên dưới
+--==================================================
+-- SKILL DATA VALIDATION
+--==================================================
+
+local function GetSkillData(trollName)
+    Config.SkillButtons = Config.SkillButtons or {}
+
+    local list = Config.SkillButtons[trollName]
+
+    if type(list) ~= "table" then
+        list = {}
+        Config.SkillButtons[trollName] = list
+    end
+
+    for index, data in ipairs(list) do
+        if type(data) ~= "table" then
+            list[index] = {}
+            data = list[index]
+        end
+
+        data.name = tostring(data.name or ("S" .. index))
+        data.tool = tostring(data.tool or "")
+        data.displayText = tostring(data.displayText or data.name)
+
+        data.size = math.clamp(
+            tonumber(data.size) or 58,
+            21,
+            199
+        )
+
+        if type(data.pos) ~= "table" then
+            data.pos = {}
+        end
+
+        data.pos.x = math.clamp(
+            tonumber(data.pos.x) or 0.8,
+            0,
+            0.88
+        )
+
+        data.pos.y = math.clamp(
+            tonumber(data.pos.y) or (0.2 + index * 0.1),
+            0,
+            0.88
+        )
+    end
+
+    return list
+end
+
+--==================================================
+-- SKILL MODULE REFRESH
+--==================================================
+
+local function RefreshSkillModule()
+    if Config.SkillButtonsActive then
+        RunRaw(URLs.SkillButtons)
+    end
+end
+
+--==================================================
+-- SKILL MENU REFRESH
+--==================================================
+
+local RefreshSkillMenuList
+local refreshing = false
 
 RefreshSkillMenuList = function()
+    if refreshing then
+        return
+    end
+
+    refreshing = true
+
     currentTrollName = GetCurrentTroll()
     TrollHeaderLabel.Text = "Troll_User: " .. currentTrollName
 
     for _, child in ipairs(SkillListContainer:GetChildren()) do
-        if child:IsA("Frame") then child:Destroy() end
+        if child:IsA("Frame") then
+            child:Destroy()
+        end
     end
 
-    _G.ReaperHubConfig.SkillButtons = _G.ReaperHubConfig.SkillButtons or {}
-    _G.ReaperHubConfig.SkillButtons[currentTrollName] = _G.ReaperHubConfig.SkillButtons[currentTrollName] or {
-        {name = "S1", tool = "", pos = {x = 0.8, y = 0.4}, size = 58, displayText = "S1"}
-    }
-
-    local listData = _G.ReaperHubConfig.SkillButtons[currentTrollName]
+    local listData = GetSkillData(currentTrollName)
 
     for index, data in ipairs(listData) do
-        local Container = Instance.new("Frame")
-        Container.Size = UDim2.new(1, 0, 0, 40)
-        Container.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
-        Container.ClipsDescendants = true
-        Container.LayoutOrder = index
-        Container.Parent = SkillListContainer
-        Instance.new("UICorner", Container).CornerRadius = UDim.new(0, 4)
-        Instance.new("UIStroke", Container).Color = Color3.fromRGB(50, 50, 50)
 
-        local HeaderFrame = Instance.new("Frame")
-        HeaderFrame.Size = UDim2.new(1, 0, 0, 40)
-        HeaderFrame.BackgroundTransparency = 1
-        HeaderFrame.Parent = Container
+        -- MAIN ITEM CONTAINER
 
-        local NameLbl = Instance.new("TextLabel")
-        NameLbl.Size = UDim2.new(0.22, 0, 1, 0)
-        NameLbl.Position = UDim2.new(0, 8, 0, 0)
-        NameLbl.BackgroundTransparency = 1
-        NameLbl.Text = "button " .. index
-        NameLbl.TextColor3 = Color3.fromRGB(220, 220, 220)
-        NameLbl.Font = Enum.Font.GothamMedium
-        NameLbl.TextSize = 12
-        NameLbl.TextXAlignment = Enum.TextXAlignment.Left
-        NameLbl.Parent = HeaderFrame
+        local container = New("Frame", {
+            Size = UDim2.new(1, 0, 0, 76),
+            BackgroundColor3 = Color3.fromRGB(24, 24, 24),
+            ClipsDescendants = true,
+            LayoutOrder = index
+        }, SkillListContainer)
 
-        -- Ô DROPDOWN CHỌN TOOL
-        local savedToolName = (data.tool and data.tool ~= "") and data.tool or "Tool >"
-        local ToolSelectBtn = Instance.new("TextButton")
-        ToolSelectBtn.Size = UDim2.new(0.3, -4, 0, 28)
-        ToolSelectBtn.Position = UDim2.new(0.22, 0, 0.5, -14)
-        ToolSelectBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-        ToolSelectBtn.TextColor3 = Color3.fromRGB(220, 220, 220)
-        ToolSelectBtn.Font = Enum.Font.GothamMedium
-        ToolSelectBtn.TextSize = 11
-        ToolSelectBtn.Text = savedToolName
-        ToolSelectBtn.Parent = HeaderFrame
-        Instance.new("UICorner", ToolSelectBtn).CornerRadius = UDim.new(0, 4)
+        Corner(container, 4)
+        Stroke(container, Color3.fromRGB(50, 50, 50))
 
-        -- TEXTBOX NHẬP CHỮ HIỂN THỊ TRÊN NÚT
-        local TextDisplayBox = Instance.new("TextBox")
-        TextDisplayBox.Size = UDim2.new(0.18, -4, 0, 28)
-        TextDisplayBox.Position = UDim2.new(0.53, 0, 0.5, -14)
-        TextDisplayBox.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-        TextDisplayBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-        TextDisplayBox.Font = Enum.Font.GothamMedium
-        TextDisplayBox.TextSize = 11
-        TextDisplayBox.PlaceholderText = "Text"
-        TextDisplayBox.Text = data.displayText or ""
-        TextDisplayBox.Parent = HeaderFrame
-        Instance.new("UICorner", TextDisplayBox).CornerRadius = UDim.new(0, 4)
+        -- HEADER ROW
 
-        TextDisplayBox.FocusLost:Connect(function()
-            data.displayText = TextDisplayBox.Text
-            if _G.ReaperHubConfig.AutoSave then SaveConfig() end
-            if _G.ReaperHubConfig.SkillButtonsActive then
-                RunRaw("https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/SkillButtons.lua")
-            end
-        end)
+        local header = New("Frame", {
+            Size = UDim2.new(1, 0, 0, 38),
+            BackgroundTransparency = 1
+        }, container)
 
-        -- TEXTBOX NHẬP KÍCH THƯỚC (SIZE) NÚT TRÒN (NẰM TRƯỚC NÚT XÓA)
-        local SizeBox = Instance.new("TextBox")
-        SizeBox.Size = UDim2.new(0.13, -4, 0, 28)
-        SizeBox.Position = UDim2.new(0.72, 0, 0.5, -14)
-        SizeBox.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-        SizeBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-        SizeBox.Font = Enum.Font.GothamMedium
-        SizeBox.TextSize = 11
-        SizeBox.PlaceholderText = "Size"
-        SizeBox.Text = tostring(data.size or 58)
-        SizeBox.Parent = HeaderFrame
-        Instance.new("UICorner", SizeBox).CornerRadius = UDim.new(0, 4)
+        local nameLabel = CreateLabel(
+            header,
+            "Skill " .. index,
+            UDim2.new(0.19, 0, 1, 0),
+            UDim2.new(0, 8, 0, 0)
+        )
 
-        SizeBox.FocusLost:Connect(function()
-            local num = tonumber(SizeBox.Text)
-            if num and num > 20 and num < 200 then
-                data.size = num
-            else
-                data.size = 58
-                SizeBox.Text = "58"
-            end
-            if _G.ReaperHubConfig.AutoSave then SaveConfig() end
-            if _G.ReaperHubConfig.SkillButtonsActive then
-                RunRaw("https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/SkillButtons.lua")
-            end
-        end)
+        nameLabel.TextSize = 12
 
-        -- NÚT XÓA (DELETE)
-        local DeleteBtn = Instance.new("TextButton")
-        DeleteBtn.Size = UDim2.new(0, 28, 0, 28)
-        DeleteBtn.Position = UDim2.new(1, -32, 0.5, -14)
-        DeleteBtn.BackgroundColor3 = Color3.fromRGB(150, 40, 40)
-        DeleteBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-        DeleteBtn.Font = Enum.Font.GothamBold
-        DeleteBtn.TextSize = 12
-        DeleteBtn.Text = "X"
-        DeleteBtn.Parent = HeaderFrame
-        Instance.new("UICorner", DeleteBtn).CornerRadius = UDim.new(0, 4)
+        -- TOOL SELECT
 
-        -- Khung chứa danh sách Dropdown Tool
-        local DropHolder = Instance.new("ScrollingFrame")
-        DropHolder.Size = UDim2.new(0.96, 0, 0, 100)
-        DropHolder.Position = UDim2.new(0.02, 0, 0, 42)
-        DropHolder.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
-        DropHolder.ScrollBarThickness = 4
-        DropHolder.Parent = Container
-        Instance.new("UICorner", DropHolder).CornerRadius = UDim.new(0, 4)
+        local toolButton = New("TextButton", {
+            Size = UDim2.new(0.34, -4, 0, 28),
+            Position = UDim2.new(0.19, 0, 0.5, -14),
+            BackgroundColor3 = Theme.Secondary,
+            Text = data.tool ~= "" and data.tool or "Select Tool",
+            TextColor3 = Theme.White,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 11,
+            TextTruncate = Enum.TextTruncate.AtEnd
+        }, header)
 
-        local DropLayout = Instance.new("UIListLayout", DropHolder)
-        DropLayout.SortOrder = Enum.SortOrder.LayoutOrder
-        DropLayout.Padding = UDim.new(0, 3)
+        Corner(toolButton, 4)
+
+        -- DISPLAY TEXT
+
+        local displayBox = New("TextBox", {
+            Size = UDim2.new(0.19, -4, 0, 28),
+            Position = UDim2.new(0.54, 0, 0.5, -14),
+            BackgroundColor3 = Theme.Secondary,
+            TextColor3 = Theme.White,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 11,
+            PlaceholderText = "Text",
+            Text = data.displayText,
+            ClearTextOnFocus = false
+        }, header)
+
+        Corner(displayBox, 4)
+
+        -- SIZE
+
+        local sizeBox = New("TextBox", {
+            Size = UDim2.new(0.12, -4, 0, 28),
+            Position = UDim2.new(0.74, 0, 0.5, -14),
+            BackgroundColor3 = Theme.Secondary,
+            TextColor3 = Theme.White,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 11,
+            PlaceholderText = "Size",
+            Text = tostring(data.size),
+            ClearTextOnFocus = false
+        }, header)
+
+        Corner(sizeBox, 4)
+
+        -- DELETE
+
+        local deleteButton = New("TextButton", {
+            Size = UDim2.new(0, 27, 0, 28),
+            Position = UDim2.new(1, -32, 0.5, -14),
+            BackgroundColor3 = Theme.Red,
+            Text = "X",
+            TextColor3 = Theme.White,
+            Font = Enum.Font.GothamBold,
+            TextSize = 12
+        }, header)
+
+        Corner(deleteButton, 4)
+
+        -- SETTINGS ROW
+
+        local settings = New("Frame", {
+            Size = UDim2.new(1, -12, 0, 30),
+            Position = UDim2.new(0, 6, 0, 42),
+            BackgroundTransparency = 1
+        }, container)
+
+        local xLabel = CreateLabel(
+            settings,
+            "X:",
+            UDim2.new(0, 18, 1, 0),
+            UDim2.new(0, 0, 0, 0)
+        )
+
+        xLabel.TextSize = 11
+
+        local xBox = New("TextBox", {
+            Size = UDim2.new(0.35, -20, 0, 26),
+            Position = UDim2.new(0, 20, 0, 2),
+            BackgroundColor3 = Theme.Secondary,
+            TextColor3 = Theme.White,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 11,
+            Text = tostring(data.pos.x),
+            ClearTextOnFocus = false
+        }, settings)
+
+        Corner(xBox, 4)
+
+        local yLabel = CreateLabel(
+            settings,
+            "Y:",
+            UDim2.new(0, 18, 1, 0),
+            UDim2.new(0.42, 0, 0, 0)
+        )
+
+        yLabel.TextSize = 11
+
+        local yBox = New("TextBox", {
+            Size = UDim2.new(0.35, -20, 0, 26),
+            Position = UDim2.new(0.42, 20, 0, 2),
+            BackgroundColor3 = Theme.Secondary,
+            TextColor3 = Theme.White,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 11,
+            Text = tostring(data.pos.y),
+            ClearTextOnFocus = false
+        }, settings)
+
+        Corner(yBox, 4)
+
+        -- TOOL DROPDOWN
+
+        local dropHolder = New("ScrollingFrame", {
+            Size = UDim2.new(0.96, 0, 0, 100),
+            Position = UDim2.new(0.02, 0, 0, 78),
+            BackgroundColor3 = Color3.fromRGB(18, 18, 18),
+            ScrollBarThickness = 4,
+            CanvasSize = UDim2.new(),
+            AutomaticCanvasSize = Enum.AutomaticSize.Y,
+            Visible = true
+        }, container)
+
+        Corner(dropHolder, 4)
+
+        local dropLayout = New("UIListLayout", {
+            Padding = UDim.new(0, 3),
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }, dropHolder)
 
         local isDropOpen = false
 
-        ToolSelectBtn.Activated:Connect(function()
+        -- SAVE DATA HELPER
+
+        local function CommitData()
+            SaveIfEnabled()
+            RefreshSkillModule()
+        end
+
+        -- DISPLAY TEXT CHANGE
+
+        displayBox.FocusLost:Connect(function()
+            data.displayText = displayBox.Text
+            CommitData()
+        end)
+
+        -- SIZE CHANGE
+
+        sizeBox.FocusLost:Connect(function()
+            local value = tonumber(sizeBox.Text)
+
+            if not value then
+                value = 58
+            end
+
+            value = math.clamp(value, 21, 199)
+
+            data.size = value
+            sizeBox.Text = tostring(value)
+
+            CommitData()
+        end)
+
+        -- POSITION X CHANGE
+
+        xBox.FocusLost:Connect(function()
+            local value = tonumber(xBox.Text)
+
+            if not value then
+                value = 0.8
+            end
+
+            value = math.clamp(value, 0, 0.88)
+
+            data.pos.x = value
+            xBox.Text = tostring(value)
+
+            CommitData()
+        end)
+
+        -- POSITION Y CHANGE
+
+        yBox.FocusLost:Connect(function()
+            local value = tonumber(yBox.Text)
+
+            if not value then
+                value = 0.4
+            end
+
+            value = math.clamp(value, 0, 0.88)
+
+            data.pos.y = value
+            yBox.Text = tostring(value)
+
+            CommitData()
+        end)
+
+        -- DROPDOWN OPEN/CLOSE
+
+        toolButton.Activated:Connect(function()
             isDropOpen = not isDropOpen
+
             if isDropOpen then
-                for _, child in ipairs(DropHolder:GetChildren()) do
-                    if child:IsA("TextButton") then child:Destroy() end
+                for _, child in ipairs(dropHolder:GetChildren()) do
+                    if child:IsA("TextButton") or child:IsA("TextLabel") then
+                        child:Destroy()
+                    end
                 end
 
                 local tools = GetAvailableTools()
+
                 if #tools == 0 then
-                    local emptyLbl = Instance.new("TextLabel")
-                    emptyLbl.Size = UDim2.new(1, 0, 0, 30)
-                    emptyLbl.BackgroundTransparency = 1
-                    emptyLbl.Text = "No Tools in Backpack!"
-                    emptyLbl.TextColor3 = Color3.fromRGB(150, 150, 150)
-                    emptyLbl.Font = Enum.Font.GothamMedium
-                    emptyLbl.TextSize = 11
-                    emptyLbl.Parent = DropHolder
+                    New("TextLabel", {
+                        Size = UDim2.new(1, -8, 0, 28),
+                        BackgroundTransparency = 1,
+                        Text = "No Tools in Backpack!",
+                        TextColor3 = Theme.Gray,
+                        Font = Enum.Font.GothamMedium,
+                        TextSize = 11
+                    }, dropHolder)
                 else
                     for _, toolName in ipairs(tools) do
-                        local ItemBtn = Instance.new("TextButton")
-                        ItemBtn.Size = UDim2.new(1, -8, 0, 26)
-                        ItemBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-                        ItemBtn.Text = toolName
-                        ItemBtn.TextColor3 = (data.tool == toolName) and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(170, 170, 170)
-                        ItemBtn.Font = Enum.Font.GothamMedium
-                        ItemBtn.TextSize = 11
-                        ItemBtn.Parent = DropHolder
-                        Instance.new("UICorner", ItemBtn).CornerRadius = UDim.new(0, 4)
+                        local itemButton = New("TextButton", {
+                            Size = UDim2.new(1, -8, 0, 26),
+                            BackgroundColor3 = Theme.Container,
+                            Text = toolName,
+                            TextColor3 = data.tool == toolName
+                                and Theme.White or Theme.Gray,
+                            Font = Enum.Font.GothamMedium,
+                            TextSize = 11
+                        }, dropHolder)
 
-                        ItemBtn.Activated:Connect(function()
+                        Corner(itemButton, 4)
+
+                        itemButton.Activated:Connect(function()
                             data.tool = toolName
-                            ToolSelectBtn.Text = toolName
+                            toolButton.Text = toolName
+
                             isDropOpen = false
-                            Container:TweenSize(UDim2.new(1, 0, 0, 40), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.2, true)
-                            if _G.ReaperHubConfig.AutoSave then SaveConfig() end
-                            if _G.ReaperHubConfig.SkillButtonsActive then
-                                RunRaw("https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/SkillButtons.lua")
-                            end
+
+                            container:TweenSize(
+                                UDim2.new(1, 0, 0, 76),
+                                Enum.EasingDirection.Out,
+                                Enum.EasingStyle.Quad,
+                                0.15,
+                                true
+                            )
+
+                            CommitData()
                         end)
                     end
                 end
 
-                DropHolder.CanvasSize = UDim2.new(0, 0, 0, math.max(#tools, 1) * 29)
-                Container:TweenSize(UDim2.new(1, 0, 0, 150), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.2, true)
+                container:TweenSize(
+                    UDim2.new(1, 0, 0, 184),
+                    Enum.EasingDirection.Out,
+                    Enum.EasingStyle.Quad,
+                    0.15,
+                    true
+                )
             else
-                Container:TweenSize(UDim2.new(1, 0, 0, 40), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.2, true)
+                container:TweenSize(
+                    UDim2.new(1, 0, 0, 76),
+                    Enum.EasingDirection.Out,
+                    Enum.EasingStyle.Quad,
+                    0.15,
+                    true
+                )
             end
         end)
 
-        DeleteBtn.Activated:Connect(function()
+        -- DELETE SKILL
+
+        deleteButton.Activated:Connect(function()
             table.remove(listData, index)
-            if _G.ReaperHubConfig.AutoSave then SaveConfig() end
-            RefreshSkillMenuList()
-            if _G.ReaperHubConfig.SkillButtonsActive then
-                RunRaw("https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/SkillButtons.lua")
+
+            for newIndex, skill in ipairs(listData) do
+                skill.name = "S" .. newIndex
             end
+
+            SaveIfEnabled()
+            RefreshSkillMenuList()
+            RefreshSkillModule()
+        end)
+    end
+
+    refreshing = false
+end
+
+--==================================================
+-- ADD NEW SKILL
+--==================================================
+
+AddButtonText.Activated:Connect(function()
+    currentTrollName = GetCurrentTroll()
+
+    local listData = GetSkillData(currentTrollName)
+    local newIndex = #listData + 1
+
+    table.insert(listData, {
+        name = "S" .. newIndex,
+        tool = "",
+        pos = {
+            x = 0.8,
+            y = math.clamp(0.2 + newIndex * 0.1, 0, 0.88)
+        },
+        size = 58,
+        displayText = "S" .. newIndex
+    })
+
+    SaveIfEnabled()
+    RefreshSkillMenuList()
+    RefreshSkillModule()
+end)
+
+--==================================================
+-- AUTOMATIC TROLL CHANGE DETECTION
+--==================================================
+
+local standConnection
+
+local function ConnectTrollListener()
+    if standConnection then
+        standConnection:Disconnect()
+        standConnection = nil
+    end
+
+    local dataFolder = player:FindFirstChild("trollge_data")
+
+    if not dataFolder then
+        return
+    end
+
+    local standValue = dataFolder:FindFirstChild("troll_stand")
+
+    if standValue then
+        standConnection = standValue.Changed:Connect(function()
+            task.wait(0.15)
+            RefreshSkillMenuList()
         end)
     end
 end
 
--- LẮNG NGHE SỰ KIỆN ĐỔI NHÂN VẬT (TROLL) TỰ ĐỘNG CẬP NHẬT GIAO DIỆN
-task.spawn(function()
-    pcall(function()
-        local dataFolder = player:WaitForChild("trollge_data", 5)
-        if dataFolder then
-            local standVal = dataFolder:WaitForChild("troll_stand", 5)
-            if standVal then
-                standVal.Changed:Connect(function()
-                    task.wait(0.2)
-                    RefreshSkillMenuList()
-                end)
-            end
-        end
-    end)
-end)
-
-AddButtonText.Activated:Connect(function()
-    currentTrollName = GetCurrentTroll()
-    _G.ReaperHubConfig.SkillButtons = _G.ReaperHubConfig.SkillButtons or {}
-    _G.ReaperHubConfig.SkillButtons[currentTrollName] = _G.ReaperHubConfig.SkillButtons[currentTrollName] or {}
-    
-    local newIndex = #_G.ReaperHubConfig.SkillButtons[currentTrollName] + 1
-    table.insert(_G.ReaperHubConfig.SkillButtons[currentTrollName], {
-        name = "S" .. newIndex,
-        tool = "",
-        pos = {x = 0.8, y = 0.2 + (newIndex * 0.1)},
-        size = 58,
-        displayText = "S" .. newIndex
-    })
-    
-    if _G.ReaperHubConfig.AutoSave then SaveConfig() end
-    RefreshSkillMenuList()
-    
-    if _G.ReaperHubConfig.SkillButtonsActive then
-        RunRaw("https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/SkillButtons.lua")
+player.ChildAdded:Connect(function(child)
+    if child.Name == "trollge_data" then
+        task.wait(0.2)
+        ConnectTrollListener()
+        RefreshSkillMenuList()
     end
 end)
 
+ConnectTrollListener()
+
+-- Refresh tool dropdown data when inventory changes.
+local function ConnectInventoryListener()
+    local backpack = player:FindFirstChild("Backpack")
+
+    if backpack then
+        backpack.ChildAdded:Connect(function()
+            -- Updated when the dropdown is next opened.
+        end)
+    end
+end
+
+ConnectInventoryListener()
+
+-- Initial skill list
+
 RefreshSkillMenuList()
 
--- TRADING PAGE
-AddSectionHeader(TradingPage, "Tools")
-AddBtn(TradingPage, "Items Finder", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/ItemsFinder.lua")
-AddBtn(TradingPage, "Trading value", "https://raw.githubusercontent.com/ReaperHub1306/ReaperHub_TM/refs/heads/main/TradingValue.lua")
+--==================================================
+-- 16. TRADING PAGE
+--==================================================
 
--- SETTING PAGE
+AddSectionHeader(TradingPage, "Tools")
+AddBtn(TradingPage, "Items Finder", URLs.ItemsFinder)
+AddBtn(TradingPage, "Trading value", URLs.TradingValue)
+
+--==================================================
+-- 17. SETTINGS PAGE
+--==================================================
+
 AddSectionHeader(SettingPage, "Options")
 AddBtn(SettingPage, "Save config", "")
 AddLanguageDropdown(SettingPage)
 
-if _G.ReaperHubConfig.Language then
-    ApplyLanguage(_G.ReaperHubConfig.Language)
-end
+ApplyLanguage(Config.Language)
 
-local sec, frames = 0, 0
-RunService.RenderStepped:Connect(function(dt)
-    sec = sec + dt
-    frames = frames + 1
+--==================================================
+-- 18. FPS COUNTER
+--==================================================
+
+local sec = 0
+local frames = 0
+
+local fpsConnection
+
+fpsConnection = RunService.RenderStepped:Connect(function(dt)
+    sec += dt
+    frames += 1
+
     if sec >= 1 then
-        FPSLabel.Text = "FPS: " .. frames
-        sec, frames = 0, 0
+        FPSLabel.Text = "  FPS: " .. frames
+        sec = 0
+        frames = 0
     end
 end)
+
+--==================================================
+-- 19. GUI TOGGLE
+--==================================================
 
 ToggleBtn.Activated:Connect(function()
     MainFrame.Visible = not MainFrame.Visible
 end)
+
+print("[ReaperHub] GUI loaded successfully!")
