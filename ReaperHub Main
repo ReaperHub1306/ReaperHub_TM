@@ -47,14 +47,21 @@ local function LoadConfig()
 
             if type(data) == "table" then
                 Config.AutoSave = data.AutoSave == true
+
                 Config.Language =
-                    data.Language == "Tiếng Việt" and "Tiếng Việt" or "English"
+                    data.Language == "Tiếng Việt"
+                    and "Tiếng Việt"
+                    or "English"
 
                 Config.Toggles =
-                    type(data.Toggles) == "table" and data.Toggles or {}
+                    type(data.Toggles) == "table"
+                    and data.Toggles
+                    or {}
 
                 Config.SkillButtons =
-                    type(data.SkillButtons) == "table" and data.SkillButtons or {}
+                    type(data.SkillButtons) == "table"
+                    and data.SkillButtons
+                    or {}
 
                 Config.SkillButtonsActive =
                     data.SkillButtonsActive == true
@@ -147,7 +154,10 @@ local function RegisterTranslation(obj, key)
         key = key
     })
 
-    local lang = Translations[Config.Language] or Translations.English
+    local lang =
+        Translations[Config.Language]
+        or Translations.English
+
     obj.Text = lang[key] or key
 end
 
@@ -247,8 +257,6 @@ local ScreenGui = New("ScreenGui", {
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 }, CoreGui)
 
-local ScriptCache = {}
-
 local ToggleBtn = New("TextButton", {
     Size = UDim2.new(0, 45, 0, 45),
     Position = UDim2.new(0, 20, 0.55, 0),
@@ -296,7 +304,7 @@ local TabScroll = New("ScrollingFrame", {
     ScrollingDirection = Enum.ScrollingDirection.X
 }, MainFrame)
 
-local TabListLayout = New("UIListLayout", {
+New("UIListLayout", {
     FillDirection = Enum.FillDirection.Horizontal,
     Padding = UDim.new(0, 6),
     SortOrder = Enum.SortOrder.LayoutOrder
@@ -314,8 +322,14 @@ local tabs = {}
 local function CreateTab(nameKey, isFirst)
     local TabBtn = New("TextButton", {
         Size = UDim2.new(0, 85, 1, 0),
-        BackgroundColor3 = isFirst and Theme.Button or Color3.fromRGB(25, 25, 25),
-        TextColor3 = isFirst and Theme.White or Theme.Gray,
+        BackgroundColor3 =
+            isFirst and Theme.Button
+            or Color3.fromRGB(25, 25, 25),
+
+        TextColor3 =
+            isFirst and Theme.White
+            or Theme.Gray,
+
         Font = Enum.Font.GothamMedium,
         TextSize = 13,
         LayoutOrder = #tabs + 1
@@ -334,7 +348,7 @@ local function CreateTab(nameKey, isFirst)
         Visible = isFirst
     }, PagesContainer)
 
-    local PageLayout = New("UIListLayout", {
+    New("UIListLayout", {
         SortOrder = Enum.SortOrder.LayoutOrder,
         Padding = UDim.new(0, 6)
     }, Page)
@@ -371,10 +385,17 @@ local SettingPage = CreateTab("setting", false)
 -- 6. MODULE LOADER
 --==================================================
 
+local ScriptCache = {}
+local ModuleVersion = {}
+
 local function RunRaw(rawUrl)
     if not rawUrl or rawUrl == "" then
         return
     end
+
+    ModuleVersion[rawUrl] = (ModuleVersion[rawUrl] or 0) + 1
+
+    local version = ModuleVersion[rawUrl]
 
     task.spawn(function()
         if not ScriptCache[rawUrl] then
@@ -388,6 +409,10 @@ local function RunRaw(rawUrl)
             end
 
             ScriptCache[rawUrl] = code
+        end
+
+        if ModuleVersion[rawUrl] ~= version then
+            return
         end
 
         local success, result = pcall(function()
@@ -431,7 +456,7 @@ local URLs = {
 --==================================================
 
 local function AddSectionHeader(parent, title)
-    local label = New("TextLabel", {
+    return New("TextLabel", {
         Size = UDim2.new(1, 0, 0, 22),
         BackgroundTransparency = 1,
         Text = title,
@@ -441,8 +466,6 @@ local function AddSectionHeader(parent, title)
         TextXAlignment = Enum.TextXAlignment.Left,
         LayoutOrder = GetNextOrder()
     }, parent)
-
-    return label
 end
 
 --==================================================
@@ -497,10 +520,12 @@ local function AddBtn(parent, nameKey, rawUrl)
 
     local function Update(state)
         switch.BackgroundColor3 =
-            state and Color3.fromRGB(200, 200, 200) or Theme.Button
+            state and Color3.fromRGB(200, 200, 200)
+            or Theme.Button
 
         knob.BackgroundColor3 =
-            state and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(220, 220, 220)
+            state and Color3.fromRGB(20, 20, 20)
+            or Color3.fromRGB(220, 220, 220)
 
         knob.Position =
             state and UDim2.new(1, -20, 0.5, -9)
@@ -524,6 +549,8 @@ local function AddBtn(parent, nameKey, rawUrl)
         elseif nameKey == "Enable Buttons" then
             Config.SkillButtonsActive = isOn
             SaveIfEnabled()
+
+            -- Gọi module cả khi tắt để module có thể cleanup
             RunRaw(rawUrl)
 
         else
@@ -632,7 +659,11 @@ local function AddLanguageDropdown(parent)
             Size = UDim2.new(1, -12, 0, 30),
             BackgroundColor3 = Color3.fromRGB(20, 20, 20),
             Text = lang,
-            TextColor3 = Config.Language == lang and Theme.White or Theme.Gray,
+            TextColor3 =
+                Config.Language == lang
+                and Theme.White
+                or Theme.Gray,
+
             Font = Enum.Font.GothamMedium,
             TextSize = 13
         }, holder)
@@ -646,7 +677,9 @@ local function AddLanguageDropdown(parent)
             for _, child in ipairs(holder:GetChildren()) do
                 if child:IsA("TextButton") then
                     child.TextColor3 =
-                        child.Text == lang and Theme.White or Theme.Gray
+                        child.Text == lang
+                        and Theme.White
+                        or Theme.Gray
                 end
             end
 
@@ -736,7 +769,7 @@ local AvatarFrame = New("Frame", {
 Corner(AvatarFrame, 4)
 Stroke(AvatarFrame, Color3.new(1, 1, 1), 1.5)
 
-local AvatarImage = New("ImageLabel", {
+New("ImageLabel", {
     Size = UDim2.new(1, -8, 1, -8),
     Position = UDim2.new(0, 4, 0, 4),
     BackgroundTransparency = 1,
@@ -784,8 +817,6 @@ AddSectionHeader(PvPPage, "button skill")
 
 AddBtn(PvPPage, "Enable Buttons", URLs.SkillButtons)
 
--- Troll detection
-
 local currentTrollName = "Default"
 
 local function GetCurrentTroll()
@@ -799,8 +830,6 @@ local function GetCurrentTroll()
 
     return "Default"
 end
-
--- Current Troll header
 
 local TrollHeaderLabel = AddSectionHeader(
     PvPPage,
@@ -820,7 +849,7 @@ local moveContainer = New("Frame", {
 Corner(moveContainer, 4)
 Stroke(moveContainer)
 
-local moveLabel = CreateLabel(
+CreateLabel(
     moveContainer,
     "Move Button",
     UDim2.new(1, -65, 1, 0),
@@ -845,10 +874,12 @@ local function UpdateMoveMode()
     local enabled = _G.ReaperHub_MoveMode == true
 
     moveSwitch.BackgroundColor3 =
-        enabled and Color3.fromRGB(200, 200, 200) or Theme.Button
+        enabled and Color3.fromRGB(200, 200, 200)
+        or Theme.Button
 
     moveKnob.BackgroundColor3 =
-        enabled and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(220, 220, 220)
+        enabled and Color3.fromRGB(20, 20, 20)
+        or Color3.fromRGB(220, 220, 220)
 
     moveKnob.Position =
         enabled and UDim2.new(1, -20, 0.5, -9)
@@ -895,7 +926,7 @@ local SkillListContainer = New("Frame", {
     LayoutOrder = GetNextOrder()
 }, PvPPage)
 
-local SkillListLayout = New("UIListLayout", {
+New("UIListLayout", {
     SortOrder = Enum.SortOrder.LayoutOrder,
     Padding = UDim.new(0, 6)
 }, SkillListContainer)
@@ -921,7 +952,7 @@ local function GetAvailableTools()
         end
     end
 
-    AddTools(player:FindFirstChild("Backpack"))
+    AddTools(player:FindFirstChildOfClass("Backpack"))
     AddTools(player.Character)
 
     table.sort(result)
@@ -1015,9 +1046,6 @@ RefreshSkillMenuList = function()
     local listData = GetSkillData(currentTrollName)
 
     for index, data in ipairs(listData) do
-
-        -- MAIN ITEM CONTAINER
-
         local container = New("Frame", {
             Size = UDim2.new(1, 0, 0, 76),
             BackgroundColor3 = Color3.fromRGB(24, 24, 24),
@@ -1171,36 +1199,25 @@ RefreshSkillMenuList = function()
 
         Corner(dropHolder, 4)
 
-        local dropLayout = New("UIListLayout", {
+        New("UIListLayout", {
             Padding = UDim.new(0, 3),
             SortOrder = Enum.SortOrder.LayoutOrder
         }, dropHolder)
 
         local isDropOpen = false
 
-        -- SAVE DATA HELPER
-
         local function CommitData()
             SaveIfEnabled()
             RefreshSkillModule()
         end
-
-        -- DISPLAY TEXT CHANGE
 
         displayBox.FocusLost:Connect(function()
             data.displayText = displayBox.Text
             CommitData()
         end)
 
-        -- SIZE CHANGE
-
         sizeBox.FocusLost:Connect(function()
-            local value = tonumber(sizeBox.Text)
-
-            if not value then
-                value = 58
-            end
-
+            local value = tonumber(sizeBox.Text) or 58
             value = math.clamp(value, 21, 199)
 
             data.size = value
@@ -1209,15 +1226,8 @@ RefreshSkillMenuList = function()
             CommitData()
         end)
 
-        -- POSITION X CHANGE
-
         xBox.FocusLost:Connect(function()
-            local value = tonumber(xBox.Text)
-
-            if not value then
-                value = 0.8
-            end
-
+            local value = tonumber(xBox.Text) or 0.8
             value = math.clamp(value, 0, 0.88)
 
             data.pos.x = value
@@ -1226,15 +1236,8 @@ RefreshSkillMenuList = function()
             CommitData()
         end)
 
-        -- POSITION Y CHANGE
-
         yBox.FocusLost:Connect(function()
-            local value = tonumber(yBox.Text)
-
-            if not value then
-                value = 0.4
-            end
-
+            local value = tonumber(yBox.Text) or 0.4
             value = math.clamp(value, 0, 0.88)
 
             data.pos.y = value
@@ -1250,7 +1253,8 @@ RefreshSkillMenuList = function()
 
             if isDropOpen then
                 for _, child in ipairs(dropHolder:GetChildren()) do
-                    if child:IsA("TextButton") or child:IsA("TextLabel") then
+                    if child:IsA("TextButton")
+                        or child:IsA("TextLabel") then
                         child:Destroy()
                     end
                 end
@@ -1272,8 +1276,11 @@ RefreshSkillMenuList = function()
                             Size = UDim2.new(1, -8, 0, 26),
                             BackgroundColor3 = Theme.Container,
                             Text = toolName,
-                            TextColor3 = data.tool == toolName
-                                and Theme.White or Theme.Gray,
+                            TextColor3 =
+                                data.tool == toolName
+                                and Theme.White
+                                or Theme.Gray,
+
                             Font = Enum.Font.GothamMedium,
                             TextSize = 11
                         }, dropHolder)
@@ -1362,62 +1369,229 @@ AddButtonText.Activated:Connect(function()
 end)
 
 --==================================================
--- AUTOMATIC TROLL CHANGE DETECTION
+-- 16. AUTOMATIC TROLL & CHARACTER DETECTION
 --==================================================
 
 local standConnection
+local dataChildAddedConnection
+local dataChildRemovedConnection
 
-local function ConnectTrollListener()
+local playerChildAddedConnection
+local playerChildRemovedConnection
+local characterAddedConnection
+
+local currentStandValue
+local currentDataFolder
+
+local refreshVersion = 0
+
+local function RefreshEverything()
+    refreshVersion += 1
+
+    local thisVersion = refreshVersion
+
+    task.delay(0.15, function()
+        if thisVersion ~= refreshVersion then
+            return
+        end
+
+        if not ScreenGui or not ScreenGui.Parent then
+            return
+        end
+
+        currentTrollName = GetCurrentTroll()
+
+        -- Cập nhật danh sách skill
+        RefreshSkillMenuList()
+
+        -- Cập nhật module đang chạy
+        if Config.SkillButtonsActive then
+            RefreshSkillModule()
+        end
+    end)
+end
+
+local function DisconnectStand()
     if standConnection then
         standConnection:Disconnect()
         standConnection = nil
     end
 
+    currentStandValue = nil
+end
+
+local function ConnectStandValue()
+    DisconnectStand()
+
     local dataFolder = player:FindFirstChild("trollge_data")
 
     if not dataFolder then
+        RefreshEverything()
         return
     end
 
     local standValue = dataFolder:FindFirstChild("troll_stand")
 
-    if standValue then
-        standConnection = standValue.Changed:Connect(function()
-            task.wait(0.15)
-            RefreshSkillMenuList()
-        end)
+    if not standValue then
+        RefreshEverything()
+        return
     end
+
+    currentStandValue = standValue
+
+    standConnection =
+        standValue:GetPropertyChangedSignal("Value"):Connect(function()
+            RefreshEverything()
+        end)
+
+    RefreshEverything()
 end
 
-player.ChildAdded:Connect(function(child)
+local function ConnectDataFolder(folder)
+    if dataChildAddedConnection then
+        dataChildAddedConnection:Disconnect()
+        dataChildAddedConnection = nil
+    end
+
+    if dataChildRemovedConnection then
+        dataChildRemovedConnection:Disconnect()
+        dataChildRemovedConnection = nil
+    end
+
+    DisconnectStand()
+
+    currentDataFolder = folder
+
+    if not folder then
+        RefreshEverything()
+        return
+    end
+
+    dataChildAddedConnection = folder.ChildAdded:Connect(function(child)
+        if child.Name == "troll_stand" then
+            ConnectStandValue()
+        end
+    end)
+
+    dataChildRemovedConnection = folder.ChildRemoved:Connect(function(child)
+        if child == currentStandValue
+            or child.Name == "troll_stand" then
+
+            DisconnectStand()
+            RefreshEverything()
+        end
+    end)
+
+    ConnectStandValue()
+end
+
+local function ConnectTrollListener()
+    local folder = player:FindFirstChild("trollge_data")
+    ConnectDataFolder(folder)
+end
+
+-- Theo dõi trollge_data xuất hiện
+playerChildAddedConnection = player.ChildAdded:Connect(function(child)
     if child.Name == "trollge_data" then
-        task.wait(0.2)
-        ConnectTrollListener()
-        RefreshSkillMenuList()
+        ConnectDataFolder(child)
+    elseif child:IsA("Backpack") then
+        RefreshEverything()
     end
 end)
 
+-- Theo dõi trollge_data bị xóa
+playerChildRemovedConnection = player.ChildRemoved:Connect(function(child)
+    if child == currentDataFolder then
+        ConnectDataFolder(nil)
+    end
+end)
+
+-- Theo dõi Reset nhân vật
+characterAddedConnection = player.CharacterAdded:Connect(function(character)
+    task.spawn(function()
+        character:WaitForChild("Humanoid", 10)
+
+        if not character.Parent then
+            return
+        end
+
+        ConnectTrollListener()
+        RefreshEverything()
+    end)
+end)
+
+-- Kết nối ban đầu
 ConnectTrollListener()
 
--- Refresh tool dropdown data when inventory changes.
-local function ConnectInventoryListener()
-    local backpack = player:FindFirstChild("Backpack")
+--==================================================
+-- INVENTORY DETECTION
+--==================================================
 
-    if backpack then
-        backpack.ChildAdded:Connect(function()
-            -- Updated when the dropdown is next opened.
-        end)
+local inventoryConnections = {}
+
+local function ClearInventoryConnections()
+    for _, connection in ipairs(inventoryConnections) do
+        if connection then
+            connection:Disconnect()
+        end
     end
+
+    table.clear(inventoryConnections)
+end
+
+local function ConnectInventoryListener()
+    ClearInventoryConnections()
+
+    local backpack = player:FindFirstChildOfClass("Backpack")
+    local character = player.Character
+
+    local function WatchContainer(container)
+        if not container then
+            return
+        end
+
+        table.insert(
+            inventoryConnections,
+            container.ChildAdded:Connect(function(item)
+                if item:IsA("Tool") then
+                    -- Danh sách Tool được cập nhật khi mở dropdown
+                end
+            end)
+        )
+
+        table.insert(
+            inventoryConnections,
+            container.ChildRemoved:Connect(function(item)
+                if item:IsA("Tool") then
+                    -- Không giữ dữ liệu Tool cũ
+                end
+            end)
+        )
+    end
+
+    WatchContainer(backpack)
+    WatchContainer(character)
 end
 
 ConnectInventoryListener()
 
--- Initial skill list
+player.CharacterAdded:Connect(function()
+    task.delay(0.2, function()
+        ConnectInventoryListener()
+    end)
+end)
 
+player.ChildAdded:Connect(function(child)
+    if child:IsA("Backpack") then
+        ConnectInventoryListener()
+    end
+end)
+
+-- Initial skill list
 RefreshSkillMenuList()
 
 --==================================================
--- 16. TRADING PAGE
+-- 17. TRADING PAGE
 --==================================================
 
 AddSectionHeader(TradingPage, "Tools")
@@ -1425,7 +1599,7 @@ AddBtn(TradingPage, "Items Finder", URLs.ItemsFinder)
 AddBtn(TradingPage, "Trading value", URLs.TradingValue)
 
 --==================================================
--- 17. SETTINGS PAGE
+-- 18. SETTINGS PAGE
 --==================================================
 
 AddSectionHeader(SettingPage, "Options")
@@ -1435,7 +1609,7 @@ AddLanguageDropdown(SettingPage)
 ApplyLanguage(Config.Language)
 
 --==================================================
--- 18. FPS COUNTER
+-- 19. FPS COUNTER
 --==================================================
 
 local sec = 0
@@ -1449,17 +1623,54 @@ fpsConnection = RunService.RenderStepped:Connect(function(dt)
 
     if sec >= 1 then
         FPSLabel.Text = "  FPS: " .. frames
+
         sec = 0
         frames = 0
     end
 end)
 
 --==================================================
--- 19. GUI TOGGLE
+-- 20. GUI TOGGLE
 --==================================================
 
 ToggleBtn.Activated:Connect(function()
     MainFrame.Visible = not MainFrame.Visible
+end)
+
+--==================================================
+-- 21. CLEANUP
+--==================================================
+
+ScreenGui.Destroying:Connect(function()
+    if standConnection then
+        standConnection:Disconnect()
+    end
+
+    if dataChildAddedConnection then
+        dataChildAddedConnection:Disconnect()
+    end
+
+    if dataChildRemovedConnection then
+        dataChildRemovedConnection:Disconnect()
+    end
+
+    if playerChildAddedConnection then
+        playerChildAddedConnection:Disconnect()
+    end
+
+    if playerChildRemovedConnection then
+        playerChildRemovedConnection:Disconnect()
+    end
+
+    if characterAddedConnection then
+        characterAddedConnection:Disconnect()
+    end
+
+    if fpsConnection then
+        fpsConnection:Disconnect()
+    end
+
+    ClearInventoryConnections()
 end)
 
 print("[ReaperHub] GUI loaded successfully!")
